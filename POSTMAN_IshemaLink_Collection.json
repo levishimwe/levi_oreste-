@@ -1,0 +1,27 @@
+{
+  "info": {
+    "name": "IshemaLink_Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "API Root",
+      "request": { "url": "http://localhost:8000/api/", "method": "GET" }
+    },
+    {
+      "name": "Status",
+      "request": { "url": "http://localhost:8000/api/status/", "method": "GET" }
+    },
+    {
+      "name": "Verify NID",
+      "request": {
+        "url": "http://localhost:8000/api/auth/verify-nid/",
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nid\": \"1000000000000000\"\n}"
+        }
+      }
+    }
+  ]
+}
