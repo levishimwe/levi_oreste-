@@ -1,13 +1,17 @@
 from django.contrib import admin
-from django.urls import path, include
-from rest_framework import routers
-from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from privacy.views import AuditLogsView, ComplianceReportView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('api/', include('core.urls')),
-    path('api/', include('shipments.urls')),
-    path('api/docs/schema/', SpectacularAPIView.as_view(), name='schema'),
-    path('api/docs/swagger/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
-    path('api/docs/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
+    path("admin/", admin.site.urls),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
+    path("api/auth/", include("users.urls")),
+    path("api/identity/", include("identity.urls")),
+    path("api/privacy/", include("privacy.urls")),
+    path("api/rbac/", include("rbac.urls")),
+    path("api/", include("shipments.urls")),
+    path("api/compliance/audit-logs/", AuditLogsView.as_view()),
+    path("api/compliance/report/", ComplianceReportView.as_view()),
 ]

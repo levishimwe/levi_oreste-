@@ -1,14 +1,36 @@
+from __future__ import annotations
+
 from rest_framework import serializers
-from .models import Shipment, ShipmentLog
+
+from shipments.models import Shipment
+from users.models import User
 
 
 class ShipmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Shipment
-        fields = ('id', 'tracking_code', 'origin', 'destination', 'status', 'weight_kg', 'created_at')
+        fields = [
+            "id",
+            "owner",
+            "sector",
+            "destination",
+            "manifest",
+            "price",
+            "cargo_value",
+            "tax_id",
+            "created_at",
+        ]
+        read_only_fields = ["owner", "created_at"]
+        extra_kwargs = {
+            "tax_id": {"help_text": "Sensitive: encrypted at rest"},
+            "manifest": {"help_text": "Sensitive: audit logged on access"},
+        }
 
-
-class ShipmentLogSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ShipmentLog
-        fields = ('id', 'shipment', 'status', 'note', 'timestamp')
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        user = self.context["request"].user
+        if user.role == User.ROLE_DRIVER:
+            data.pop("price", None)
+            data.pop("cargo_value", None)
+            data.pop("tax_id", None)
+        return data
